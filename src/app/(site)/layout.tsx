@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@/components/Analytics";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { ScrollProgress } from "@/components/ScrollProgress";
@@ -61,6 +62,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <Navbar profile={{ name: profile.name, initials: profile.initials, cv: profile.cv }} />
       <main id="main">{children}</main>
       <Footer profile={profile} />
+      <Analytics />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}

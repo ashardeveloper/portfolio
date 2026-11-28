@@ -19,5 +19,8 @@ data/*.tmp
 # Files uploaded while running locally
 /data/uploads/
 
+# Visitor statistics recorded while running locally
+/data/analytics/
+
 # Local tool settings
 /.claude/

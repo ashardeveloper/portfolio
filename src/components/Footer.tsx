@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Profile } from "@/lib/schema";
 import { GitHubIcon, LinkedInIcon, MailIcon } from "./Icons";
 
@@ -8,7 +9,12 @@ export function Footer({ profile }: { profile: Profile }) {
         <p>
           © {new Date().getFullYear()} {profile.name} · {profile.location}
         </p>
-        <p className="font-mono text-xs">Built with Next.js, TypeScript, Tailwind CSS and Three.js</p>
+        <p className="text-center font-mono text-xs">
+          Built with Next.js, TypeScript, Tailwind CSS and Three.js ·{" "}
+          <Link href="/privacy" className="underline-offset-4 hover:text-ink hover:underline">
+            Privacy
+          </Link>
+        </p>
         <div className="flex items-center gap-4">
           <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="hover:text-ink">
             <GitHubIcon />

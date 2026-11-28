@@ -6,7 +6,13 @@ import { useEffect, useState } from "react";
 import { logout } from "@/app/admin/actions";
 
 const groups = [
-  { label: "", items: [{ href: "/admin", label: "Dashboard" }] },
+  {
+    label: "",
+    items: [
+      { href: "/admin", label: "Dashboard" },
+      { href: "/admin/analytics", label: "Analytics" },
+    ],
+  },
   {
     label: "Content",
     items: [

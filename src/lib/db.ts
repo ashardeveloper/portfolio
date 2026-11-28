@@ -44,6 +44,25 @@ async function createTables(db: Pool) {
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
   `);
+  // Visitor analytics. No IP addresses and no cookies: "visitor" is a hash that changes every day.
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS portfolio_visits (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      created_at DATETIME NOT NULL,
+      kind VARCHAR(16) NOT NULL,
+      path VARCHAR(191) NOT NULL,
+      source VARCHAR(64) NOT NULL,
+      referrer VARCHAR(191) NOT NULL DEFAULT '',
+      country CHAR(2) NOT NULL DEFAULT '',
+      region VARCHAR(100) NOT NULL DEFAULT '',
+      city VARCHAR(100) NOT NULL DEFAULT '',
+      device VARCHAR(16) NOT NULL DEFAULT '',
+      browser VARCHAR(32) NOT NULL DEFAULT '',
+      os VARCHAR(32) NOT NULL DEFAULT '',
+      visitor CHAR(16) NOT NULL,
+      INDEX idx_visits_created (created_at)
+    ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+  `);
 }
 
 /** Returns the pool once the tables exist. A failed setup is retried on the next call. */

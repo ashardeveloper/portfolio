@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { sendContact } from "@/app/(site)/actions";
+import { track } from "./Analytics";
 import type { Profile, SectionCopy } from "@/lib/schema";
 import { ArrowRight, GitHubIcon, LinkedInIcon, MailIcon } from "./Icons";
 import { Magnetic, Reveal } from "./motion";
@@ -47,6 +48,7 @@ export function Contact({
         if (result.ok) {
           formEl.reset();
           setStatus({ kind: "sent" });
+          track("contact");
         } else {
           setErrors(result.fields ?? {});
           setStatus({ kind: "failed", message: result.error });

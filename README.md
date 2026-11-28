@@ -15,6 +15,7 @@ The portfolio of a Full Stack Developer and LLM Engineer, built as a real produc
 - **The site stays up when the database does not.** If MySQL is unreachable, visitors keep seeing the last loaded content and the admin refuses to save rather than risk losing data.
 - **3D where it adds something, and only there.** Three.js runs in two places and is switched off on small screens, low-powered devices and for visitors who prefer reduced motion.
 - **Authentication, validation and upload checks are written from scratch**, without an auth library.
+- **Built-in, privacy-friendly analytics.** The dashboard shows visitors, countries, cities, sources (LinkedIn, CV, Google…) and CV downloads, without cookies, without storing IP addresses and without a third-party tracker.
 
 ## The public site
 
@@ -49,7 +50,8 @@ A password-protected control panel at `/admin`.
 
 | Page | What can be managed |
 |---|---|
-| Dashboard | Content counts, the active storage mode, and a "needs attention" list (missing photo or CV, hidden projects, projects without screenshots) |
+| Dashboard | Content counts, the active storage mode, the last 7 days of visitors, and a "needs attention" list (missing photo or CV, hidden projects, projects without screenshots) |
+| Analytics | Visitors per day, sources, countries, cities, pages, devices, CV downloads, contact messages, outgoing link clicks and a feed of recent visits, for 7 days to 12 months |
 | Hero and profile | Name, role, rotating roles, portrait, availability badge, email, links and CV |
 | About | Bio paragraphs, stat counters, learning list and languages |
 | Skills | Skill groups and the labels in the 3D cloud |
@@ -69,6 +71,15 @@ How it is built:
 | Managing projects | Editing a project |
 |---|---|
 | ![Project list with reorder, hide, edit and delete controls](docs/screenshots/admin-projects.png) | ![Project editor form](docs/screenshots/admin-project-editor.png) |
+
+## Analytics without cookies
+
+Visitor statistics are recorded by the site itself and stored in the same database as the content.
+
+- **No cookies, no IP addresses.** A visitor is identified for one day by a hash of the IP address, the browser and a random salt that lives only in memory and changes daily. The hash cannot be turned back into an address, and the same person cannot be followed across days.
+- **Offline location lookup.** Country, region and city come from the [DB-IP Lite](https://db-ip.com) database bundled as an npm package, so the IP address never leaves the server.
+- **Sources that survive PDFs.** CVs and apps send no referrer, so each place gets its own link (`/?ref=cv`, `/?ref=linkedin`…). The tracker keeps the source for the whole visit and removes the parameter from the address bar. Without one, the referring site or LinkedIn's in-app browser is detected.
+- **Honest numbers.** Bots, the owner's own visits (signed in, or a per-browser opt-out) and browsers sending Global Privacy Control are skipped. Events older than 12 months are deleted automatically.
 
 ## Architecture
 
@@ -94,6 +105,7 @@ Browser ── /admin ── server actions ─┘   (Zod schema)  └─ JSON f
 - Upload paths are restricted to a fixed pattern, which rules out path traversal.
 - Database queries are parameterised, and all secrets live in environment variables.
 - The admin is excluded from search engines.
+- The analytics endpoint accepts same-origin requests only, validates every event, ignores bots and limits each address to 120 events per 10 minutes.
 - The contact form validates on the server, strips line breaks from header fields, limits each visitor to 3 messages per 10 minutes, and uses a hidden honeypot field to drop bot submissions.
 
 ## Tech stack
@@ -107,6 +119,7 @@ Browser ── /admin ── server actions ─┘   (Zod schema)  └─ JSON f
 | 3D | Three.js with @react-three/fiber |
 | Data | MySQL (mysql2), Zod |
 | Email | Nodemailer over SMTP |
+| Analytics | Custom tracker, MaxMind DB reader with the DB-IP Lite city database |
 | Hosting | Hostinger Node.js web app |
 
 ## Run it locally
@@ -155,6 +168,8 @@ For the contact form to send email, also set:
 
 Without the `SMTP_*` variables the form falls back to opening the visitor's email app.
 
+Analytics works without any settings. `ANALYTICS_TIMEZONE` (default `Europe/Berlin`) sets the day boundaries in the dashboard, and `ANALYTICS_GEO=off` skips the city lookup, which keeps about 130 MB less in memory.
+
 On first start the tables are created and the content from `data/content.json` is copied in. From then on the database is the source of truth, and edits are made in the live dashboard.
 
 On Hostinger: create a MySQL database in hPanel, add a Node.js web app from this repository (application type `next`, build script `build`, output directory `.next`), and add the variables before the first deploy. Hostinger's guides: [Next.js](https://docs.hostinger.com/node.js/overview-1/next), [build settings](https://docs.hostinger.com/node.js/build-settings).
@@ -168,9 +183,10 @@ Without the `DB_*` variables the site runs in file mode, which needs a host with
 | `src/app/(site)` | Public pages |
 | `src/app/admin` | Dashboard pages, server actions and the upload endpoint |
 | `src/app/media` | Route that serves uploaded files |
+| `src/app/api/track` | Endpoint that records anonymous visitor events |
 | `src/components` | Public site components (`HeroScene.tsx` and `SkillsCloud.tsx` are the Three.js scenes) |
 | `src/components/admin` | Form renderer (`fields.tsx`) and editor definitions (`schemas.ts`) |
-| `src/lib` | Content schema, storage (`content.ts`, `uploads.ts`, `db.ts`) and authentication |
+| `src/lib` | Content schema, storage (`content.ts`, `uploads.ts`, `db.ts`), analytics (`analytics.ts`, `geo.ts`) and authentication |
 | `data` | Starting content, and uploads in file mode |
 | `docs/screenshots` | Images used in this README |
 

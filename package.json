@@ -12,9 +12,11 @@
     "typecheck": "node node_modules/typescript/bin/tsc --noEmit"
   },
   "dependencies": {
+    "@ip-location-db/dbip-city-mmdb": "^2.3.2026060513",
     "@react-three/fiber": "^9.1.0",
     "framer-motion": "^12.4.0",
     "lenis": "^1.1.20",
+    "maxmind": "^5.1.0",
     "mysql2": "^3.24.6",
     "next": "^15.3.0",
     "nodemailer": "^10.6.0",

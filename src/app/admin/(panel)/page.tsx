@@ -1,10 +1,23 @@
 import Link from "next/link";
+import { analyticsTimeZone, buildReport, lastDays, loadEvents } from "@/lib/analytics";
 import { getAdminContent, storageStatus } from "@/lib/content";
+
+async function weekSummary() {
+  try {
+    const tz = analyticsTimeZone();
+    const days = lastDays(7, tz);
+    const events = await loadEvents(new Date(Date.parse(`${days[0]}T00:00:00Z`) - 86_400_000));
+    return buildReport(events, days, tz);
+  } catch {
+    return null;
+  }
+}
 
 export default async function Dashboard() {
   const content = await getAdminContent();
   const { profile, sections, projects } = content;
   const storage = storageStatus();
+  const week = await weekSummary();
 
   const cards = [
     { href: "/admin/projects", label: "Projects", value: projects.length, note: `${projects.filter((p) => p.published).length} published` },
@@ -39,6 +52,25 @@ export default async function Dashboard() {
           Storage: {storage.mode === "database" ? (storage.error ? "database (not reachable)" : "MySQL database") : "files in data/"}
         </p>
       </header>
+
+      <Link
+        href="/admin/analytics"
+        className="glass mb-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5 transition-colors hover:border-violet/50"
+      >
+        <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
+          {[
+            { value: week?.visitors, label: "visitors" },
+            { value: week?.views, label: "page views" },
+            { value: week?.cvDownloads, label: "CV downloads" },
+          ].map((s) => (
+            <p key={s.label} className="text-sm text-muted">
+              <span className="text-gradient mr-1.5 font-display text-3xl font-bold tabular-nums">{s.value ?? "–"}</span>
+              {s.label}
+            </p>
+          ))}
+        </div>
+        <span className="text-xs text-cyan">Last 7 days · View analytics →</span>
+      </Link>
 
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         {cards.map((c) => (
